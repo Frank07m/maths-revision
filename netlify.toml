@@ -4,15 +4,3 @@
 
 [functions]
   node_bundler = "esbuild"
-
-[functions."claude"]
-  node_version = "20"
-
-# Increase body size limit to 50MB for PDF uploads
-[functions]
-  included_files = []
-
-[[headers]]
-  for = "/.netlify/functions/*"
-  [headers.values]
-    Access-Control-Allow-Origin = "*"
