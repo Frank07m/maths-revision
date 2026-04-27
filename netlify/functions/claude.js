@@ -1,4 +1,4 @@
-const ANTHROPIC_API_KEY = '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';
+const ANTHROPIC_API_KEY = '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';
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
