@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maths Revision — Question Bank</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --bg3: #1a1a1a;
+      --border: #2a2a2a;
+      --border2: #333;
+      --text: #f0f0f0;
+      --text2: #999;
+      --text3: #666;
+      --blue: #3b82f6;
+      --blue-bg: #1e2d4a;
+      --green: #22c55e;
+      --green-bg: #142a1e;
+      --amber: #f59e0b;
+      --amber-bg: #2a1f0e;
+      --purple: #a78bfa;
+      --purple-bg: #1e1a2e;
+      --red: #ef4444;
+      --red-bg: #2a1414;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+    .app { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+    .top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .top-bar h1 { font-size: 17px; font-weight: 500; flex: 1; }
+    .top-bar h1 span { color: var(--text3); font-weight: 400; }
+
+    .tab-group { display: flex; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+    .tab-group button { background: none; border: none; padding: 7px 14px; font-size: 13px; cursor: pointer; color: var(--text2); transition: all 0.15s; white-space: nowrap; }
+    .tab-group button:hover { color: var(--text); }
+    .tab-group button.active { background: var(--bg3); color: var(--text); font-weight: 500; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; margin-top: 1.5rem; }
+    .section-label:first-child { margin-top: 0; }
+
+    .box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+
+    /* Badges */
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 500; }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+    .badge-gray { background: var(--bg3); color: var(--text2); }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+
+    /* Buttons */
+    button { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: all 0.15s; }
+    button:hover:not(:disabled) { border-color: #555; background: #222; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.primary:hover:not(:disabled) { background: #2563eb; }
+    button.danger { color: var(--red); border-color: var(--red-bg); }
+    button.danger:hover { background: var(--red-bg); }
+
+    /* Inputs */
+    input[type=text], select, textarea {
+      background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
+      padding: 7px 10px; border-radius: var(--radius-sm); font-size: 13px;
+      font-family: inherit; outline: none; transition: border-color 0.15s;
+    }
+    input[type=text]:focus, select:focus, textarea:focus { border-color: var(--blue); }
+    select option { background: var(--bg3); }
+    textarea { resize: vertical; line-height: 1.6; width: 100%; }
+
+    /* Topic grid */
+    .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; margin-bottom: 1rem; }
+    .topic-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; transition: all 0.15s; }
+    .topic-card:hover { border-color: var(--border2); }
+    .topic-card.selected { border-color: var(--blue); background: var(--blue-bg); }
+    .topic-card .tc-name { font-size: 13px; font-weight: 500; }
+    .topic-card.selected .tc-name { color: var(--blue); }
+    .topic-card .tc-count { font-size: 12px; color: var(--text2); margin-top: 3px; }
+    .topic-card.selected .tc-count { color: #6ba3f5; }
+
+    /* Filter row */
+    .filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+
+    /* Question list */
+    .q-list { display: flex; flex-direction: column; gap: 8px; }
+    .q-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; transition: border-color 0.15s; }
+    .q-card.expanded { border-color: var(--blue); }
+    .q-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .q-text { font-size: 14px; line-height: 1.65; color: var(--text); }
+    .q-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Answer panel */
+    .answer-panel { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+    .answer-tabs { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; width: fit-content; margin-bottom: 12px; flex-wrap: wrap; }
+    .answer-tabs button { background: none; border: none; padding: 6px 13px; font-size: 12px; border-radius: 0; }
+    .answer-tabs button.active { background: var(--bg3); color: var(--text); font-weight: 500; }
+    .answer-display { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; line-height: 1.8; white-space: pre-wrap; min-height: 60px; }
+    .ms-display { background: var(--green-bg); border: 1px solid #1e4a2e; border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; line-height: 1.8; white-space: pre-wrap; min-height: 60px; }
+    .answer-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+    .answer-toolbar .hint { font-size: 11px; color: var(--text3); margin-left: auto; }
+    .conf-row { display: flex; gap: 6px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .conf-row span { font-size: 12px; color: var(--text2); }
+    .conf-btn { font-size: 12px; padding: 4px 12px; border-radius: 99px; }
+    .conf-easy.sel { background: var(--green-bg); color: var(--green); border-color: var(--green); font-weight: 600; }
+    .conf-ok.sel { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); font-weight: 600; }
+    .conf-hard.sel { background: var(--red-bg); color: var(--red); border-color: var(--red); font-weight: 600; }
+
+    /* Import */
+    .import-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1rem; }
+    @media(max-width:580px){ .import-grid { grid-template-columns: 1fr; } }
+    .dz-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .dz-pill { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: var(--bg3); color: var(--text3); }
+    .drop-zone { border: 1.5px dashed var(--border2); border-radius: var(--radius); padding: 1.75rem 1rem; text-align: center; cursor: pointer; transition: all 0.15s; }
+    .drop-zone:hover, .drop-zone.over { border-color: var(--blue); background: var(--blue-bg); }
+    .drop-zone .dz-icon { font-size: 24px; margin-bottom: 6px; }
+    .drop-zone .dz-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+    .drop-zone .dz-sub { font-size: 12px; color: var(--text2); }
+    .drop-zone.loaded { border-color: var(--green); background: var(--green-bg); }
+    .drop-zone.loaded .dz-title { color: var(--green); }
+    input[type=file] { display: none; }
+    .progress-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .progress-label { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+    .progress-track { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 0.3s; }
+    .progress-log { margin-top: 10px; font-size: 12px; color: var(--text3); max-height: 70px; overflow-y: auto; }
+    .preview-list { display: flex; flex-direction: column; gap: 6px; max-height: 380px; overflow-y: auto; margin-bottom: 12px; }
+    .preview-card { background: var(--bg3); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; gap: 10px; }
+    .preview-card input[type=checkbox] { margin-top: 2px; flex-shrink: 0; accent-color: var(--blue); }
+    .pc-topic { font-size: 12px; font-weight: 500; color: var(--blue); margin-bottom: 3px; }
+    .pc-text { font-size: 13px; line-height: 1.5; }
+    .pc-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+    .error-box { background: var(--red-bg); border: 1px solid #5a2020; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; color: var(--red); margin-bottom: 1rem; }
+
+    /* Practice */
+    .practice-q { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .stat-card .sv { font-size: 26px; font-weight: 500; }
+    .stat-card .sl { font-size: 12px; color: var(--text2); margin-top: 4px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+    .bar-label { font-size: 12px; color: var(--text2); width: 175px; text-align: right; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; background: var(--bg3); border-radius: 3px; height: 20px; position: relative; }
+    .bar-fill { height: 100%; border-radius: 3px; background: var(--blue-bg); border: 1px solid var(--blue); transition: width 0.4s; }
+    .bar-val { position: absolute; right: 8px; top: 2px; font-size: 12px; color: var(--text2); }
+
+    /* Sync indicator */
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 5px; }
+    .sync-dot.syncing { background: var(--amber); animation: pulse 1s infinite; }
+    .sync-dot.error { background: var(--red); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .sync-label { font-size: 12px; color: var(--text3); display: flex; align-items: center; }
+
+    .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--border2); border-top-color: var(--text2); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 5px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <h1>Maths Revision <span>/ Edexcel A-level</span></h1>
+    <div class="sync-label"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Connecting…</span></div>
+    <div class="tab-group">
+      <button class="active" onclick="switchTab('bank',this)">Bank</button>
+      <button onclick="switchTab('import',this)">Import</button>
+      <button onclick="switchTab('add',this)">Add one</button>
+      <button onclick="switchTab('practice',this)">Practice</button>
+      <button onclick="switchTab('stats',this)">Stats</button>
+    </div>
+  </div>
+
+  <!-- BANK -->
+  <div id="view-bank" class="view active">
+    <p class="section-label">Filter by topic</p>
+    <div class="topic-grid" id="topic-grid"></div>
+    <div class="filter-row">
+      <select id="f-paper" onchange="renderBank()"><option value="">All papers</option><option>Pure 1</option><option>Pure 2</option><option>Statistics</option><option>Mechanics</option><option>Mock</option></select>
+      <select id="f-year" onchange="renderBank()"><option value="">All years</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option></select>
+      <select id="f-status" onchange="renderBank()"><option value="">All</option><option value="todo">To do</option><option value="done">Done</option><option value="answered">Has answer</option><option value="ms">Has mark scheme</option></select>
+      <span style="font-size:13px;color:var(--text3);margin-left:auto;" id="bank-count"></span>
+    </div>
+    <div class="q-list" id="q-list"><div class="empty-state">Loading…</div></div>
+  </div>
+
+  <!-- IMPORT -->
+  <div id="view-import" class="view">
+    <div class="filter-row" style="margin-bottom:1rem;">
+      <select id="i-paper"><option>Pure 1</option><option>Pure 2</option><option>Statistics</option><option>Mechanics</option><option>Mock</option></select>
+      <input type="text" id="i-year" placeholder="Year e.g. 2023" style="width:130px;" />
+      <span style="font-size:12px;color:var(--text3);">Set paper & year first</span>
+    </div>
+    <div class="import-grid">
+      <div>
+        <div class="dz-label">📄 Question paper <span class="dz-pill">required</span></div>
+        <div class="drop-zone" id="dz-qp" onclick="document.getElementById('fi-qp').click()" ondragover="dzo(event,'qp')" ondragleave="dzl('qp')" ondrop="dzd(event,'qp')">
+          <div class="dz-icon" id="dzi-qp">📄</div>
+          <div class="dz-title" id="dzt-qp">Drop question paper here</div>
+          <div class="dz-sub" id="dzs-qp">PDF or image</div>
+        </div>
+        <input type="file" id="fi-qp" accept=".pdf,image/*" onchange="loadFile(event,'qp')" />
+      </div>
+      <div>
+        <div class="dz-label">✅ Mark scheme <span class="dz-pill">optional</span></div>
+        <div class="drop-zone" id="dz-ms" onclick="document.getElementById('fi-ms').click()" ondragover="dzo(event,'ms')" ondragleave="dzl('ms')" ondrop="dzd(event,'ms')">
+          <div class="dz-icon" id="dzi-ms">📋</div>
+          <div class="dz-title" id="dzt-ms">Drop mark scheme here</div>
+          <div class="dz-sub" id="dzs-ms">PDF or image</div>
+        </div>
+        <input type="file" id="fi-ms" accept=".pdf,image/*" onchange="loadFile(event,'ms')" />
+      </div>
+    </div>
+    <div id="extract-bar" style="display:none;margin-bottom:1rem;">
+      <button class="primary" onclick="startExtraction()" id="extract-btn">Extract all questions ↗</button>
+    </div>
+    <div id="error-box" class="error-box" style="display:none;"></div>
+    <div id="progress-box" class="progress-box" style="display:none;">
+      <div class="progress-label" id="progress-label">Reading…</div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-log" id="progress-log"></div>
+    </div>
+    <div id="preview-section" style="display:none;">
+      <p class="section-label">Review before saving</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:13px;color:var(--text2);" id="preview-count"></span>
+        <label style="font-size:13px;cursor:pointer;color:var(--text2);"><input type="checkbox" id="sel-all" onchange="toggleSelAll(this)" checked style="margin-right:6px;accent-color:var(--blue);" />Select all</label>
+      </div>
+      <div class="preview-list" id="preview-list"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="primary" onclick="saveSelected()" id="save-sel-btn">Save selected to bank</button>
+        <span style="font-size:12px;color:var(--text3);" id="save-feedback"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD ONE -->
+  <div id="view-add" class="view">
+    <p class="section-label">Paste a single question</p>
+    <div class="box">
+      <textarea id="single-q" placeholder="Paste the question text here…" style="min-height:90px;margin-bottom:10px;"></textarea>
+      <div class="filter-row">
+        <select id="s-paper"><option>Pure 1</option><option>Pure 2</option><option>Statistics</option><option>Mechanics</option><option>Mock</option></select>
+        <input type="text" id="s-year" placeholder="Year" style="width:100px;" />
+        <input type="text" id="s-marks" placeholder="Marks" style="width:80px;" />
+        <button class="primary" onclick="tagSingle()" id="tag-btn">Tag with AI ↗</button>
+      </div>
+      <div id="tag-result" style="display:none;margin-top:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;">
+        <div style="font-size:14px;font-weight:500;margin-bottom:3px;" id="tr-topic"></div>
+        <div style="font-size:13px;color:var(--text2);" id="tr-sub"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="primary" onclick="saveSingle()">Save to bank</button>
+          <button onclick="document.getElementById('tag-result').style.display='none'">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div id="view-practice" class="view">
+    <div class="filter-row">
+      <select id="p-topic" onchange="loadPractice()"><option value="">All topics</option></select>
+      <select id="p-paper" onchange="loadPractice()"><option value="">All papers</option><option>Pure 1</option><option>Pure 2</option><option>Statistics</option><option>Mechanics</option><option>Mock</option></select>
+      <button onclick="nextPQ()">Next →</button>
+    </div>
+    <div id="practice-area"><div class="empty-state">Add questions to the bank first.</div></div>
+  </div>
+
+  <!-- STATS -->
+  <div id="view-stats" class="view">
+    <div class="stats-grid" id="stats-grid"></div>
+    <p class="section-label">Questions per topic</p>
+    <div id="topic-chart"></div>
+    <p class="section-label">Confidence breakdown</p>
+    <div id="conf-chart"></div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG — replace these with your actual values ─────────────────────
+const SUPABASE_URL = 'https://pvxzjnbjwygkqsihzezv.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB2eHpqbmJqd3lna3FzaWh6ZXp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDY2MDEsImV4cCI6MjA5MjE4MjYwMX0.SC6yhyIot8QfK-JODADFy3_JzXGBbA8FazEEqlOoops';
+const API_URL = '/.netlify/functions/claude';
+// ──────────────────────────────────────────────────────────────────────
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const TOPICS = {
+  "Pure":["Algebra & functions","Coordinate geometry","Sequences & series","Trigonometry","Exponentials & logarithms","Differentiation","Integration","Numerical methods","Proof","Vectors","Binomial expansion","Parametric equations","Implicit differentiation"],
+  "Statistics":["Statistical sampling","Data presentation & interpretation","Probability","Statistical distributions","Statistical hypothesis testing","Conditional probability","Normal distribution","Binomial distribution"],
+  "Mechanics":["Quantities & units","Kinematics","Forces & Newton's laws","Moments","Projectiles","Variable acceleration","Work, energy & power","Friction"]
+};
+const ALL_TOPICS = Object.values(TOPICS).flat();
+
+let questions = [];
+let selectedTopic = null;
+let lastTag = null;
+let pQueue = [], pPos = 0;
+let expanded = new Set();
+let files = { qp: null, ms: null };
+let extracted = [];
+
+// ── SUPABASE ───────────────────────────────────────────────────────────
+function setSyncState(state) {
+  const dot = document.getElementById('sync-dot');
+  const lbl = document.getElementById('sync-label');
+  dot.className = 'sync-dot' + (state === 'syncing' ? ' syncing' : state === 'error' ? ' error' : '');
+  lbl.textContent = state === 'ok' ? 'Synced' : state === 'syncing' ? 'Syncing…' : 'Sync error';
+}
+
+async function loadFromDB() {
+  setSyncState('syncing');
+  try {
+    const { data, error } = await sb.from('questions').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    questions = data.map(dbToLocal);
+    setSyncState('ok');
+    renderBank();
+  } catch(e) {
+    setSyncState('error');
+    console.error('Load error:', e);
+  }
+}
+
+function dbToLocal(row) {
+  return {
+    id: row.id,
+    text: row.text,
+    topic: row.topic,
+    subtopic: row.subtopic || '',
+    paper: row.paper || '',
+    year: row.year || '',
+    marks: row.marks || '',
+    markScheme: row.mark_scheme || '',
+    answer: row.answer || '',
+    confidence: row.confidence || '',
+    done: row.done || false,
+    _tab: 'write'
+  };
+}
+
+async function dbInsert(q) {
+  setSyncState('syncing');
+  const { data, error } = await sb.from('questions').insert([{
+    text: q.text, topic: q.topic, subtopic: q.subtopic,
+    paper: q.paper, year: q.year, marks: String(q.marks),
+    mark_scheme: q.markScheme || '', answer: q.answer || '',
+    confidence: q.confidence || '',
+    done: q.done || false
+  }]).select().single();
+  if (error) { setSyncState('error'); throw error; }
+  setSyncState('ok');
+  return data.id;
+}
+
+async function dbUpdate(id, fields) {
+  setSyncState('syncing');
+  const mapped = {};
+  if (fields.answer !== undefined) mapped.answer = fields.answer;
+  if (fields.confidence !== undefined) mapped.confidence = fields.confidence;
+  if (fields.done !== undefined) mapped.done = fields.done;
+  if (fields.markScheme !== undefined) mapped.mark_scheme = fields.markScheme;
+  const { error } = await sb.from('questions').update(mapped).eq('id', id);
+  if (error) { setSyncState('error'); console.error(error); return; }
+  setSyncState('ok');
+}
+
+async function dbDelete(id) {
+  setSyncState('syncing');
+  const { error } = await sb.from('questions').delete().eq('id', id);
+  if (error) { setSyncState('error'); console.error(error); return; }
+  setSyncState('ok');
+}
+
+// ── API CALL ───────────────────────────────────────────────────────────
+async function callClaude(messages) {
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 8000, messages })
+    });
+  } catch(e) {
+    throw new Error('Network error calling function: ' + e.message);
+  }
+
+  let data;
+  try {
+    data = await res.json();
+  } catch(e) {
+    throw new Error('Function returned non-JSON (status ' + res.status + '). Check Netlify function logs.');
+  }
+
+  if (!res.ok) throw new Error('Function error (HTTP ' + res.status + '): ' + (data.error || JSON.stringify(data)));
+  if (data.error) throw new Error('Anthropic error: ' + (data.error.message || JSON.stringify(data.error)));
+  return data.content.map(b => b.text || '').join('');
+}
+
+function buildFileContent(f) {
+  if (f.isPdf) return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.b64 } };
+  return { type: 'image', source: { type: 'base64', media_type: f.mimeType, data: f.b64 } };
+}
+
+// ── TABS ───────────────────────────────────────────────────────────────
+function switchTab(t, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-group button').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + t).classList.add('active');
+  btn.classList.add('active');
+  if (t === 'bank') renderBank();
+  if (t === 'stats') renderStats();
+  if (t === 'practice') { populatePracticeSelect(); loadPractice(); }
+}
+
+// ── BANK ───────────────────────────────────────────────────────────────
+function buildTopicGrid() {
+  const grid = document.getElementById('topic-grid');
+  const tc = {};
+  questions.forEach(q => { tc[q.topic] = (tc[q.topic] || 0) + 1; });
+  const used = ALL_TOPICS.filter(t => tc[t]);
+  if (!used.length) { grid.innerHTML = '<span style="font-size:13px;color:var(--text3)">No topics yet.</span>'; return; }
+  grid.innerHTML = used.map(t => `
+    <div class="topic-card ${selectedTopic === t ? 'selected' : ''}" onclick="selTopic(this)" data-topic="${t.replace(/'/g, '&#39;')}">
+      <div class="tc-name">${t}</div>
+      <div class="tc-count">${tc[t]} question${tc[t] > 1 ? 's' : ''}</div>
+    </div>`).join('');
+}
+
+function selTopic(el) { const t = el.dataset.topic; selectedTopic = selectedTopic === t ? null : t; renderBank(); }
+
+function renderBank() {
+  buildTopicGrid();
+  const paper = document.getElementById('f-paper').value;
+  const year = document.getElementById('f-year').value;
+  const status = document.getElementById('f-status').value;
+  let filtered = questions.filter(q =>
+    (!selectedTopic || q.topic === selectedTopic) &&
+    (!paper || q.paper === paper) &&
+    (!year || q.year === year) &&
+    (status === '' || (status === 'done' ? q.done : status === 'todo' ? !q.done : status === 'answered' ? q.answer : status === 'ms' ? q.markScheme : true))
+  );
+  document.getElementById('bank-count').textContent = filtered.length + ' question' + (filtered.length !== 1 ? 's' : '');
+  const list = document.getElementById('q-list');
+  if (!filtered.length) { list.innerHTML = '<div class="empty-state">No questions match.</div>'; return; }
+  list.innerHTML = filtered.map(q => {
+    const ri = questions.indexOf(q);
+    const isExp = expanded.has(q.id);
+    return `<div class="q-card ${isExp ? 'expanded' : ''}">
+      <div class="q-meta">
+        <span class="badge badge-blue">${q.topic}</span>
+        ${q.subtopic ? `<span class="badge badge-gray">${q.subtopic}</span>` : ''}
+        <span class="badge badge-gray">${q.paper}</span>
+        ${q.year ? `<span class="badge badge-gray">${q.year}</span>` : ''}
+        ${q.marks ? `<span class="badge badge-amber">${q.marks} marks</span>` : ''}
+        ${q.done ? '<span class="badge badge-green">Done</span>' : ''}
+        ${q.answer ? '<span class="badge badge-purple">Answered</span>' : ''}
+        ${q.markScheme ? '<span class="badge badge-green">✅ Mark scheme</span>' : ''}
+        ${q.confidence ? `<span class="badge ${q.confidence === 'easy' ? 'badge-green' : q.confidence === 'ok' ? 'badge-amber' : 'badge-red'}">${q.confidence === 'easy' ? '😊 Easy' : q.confidence === 'ok' ? '😐 OK' : '😅 Hard'}</span>` : ''}
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-actions">
+        <button onclick="toggleExp(this)" data-id="${q.id}">${isExp ? 'Collapse ▲' : 'Answer ▼'}</button>
+        <button onclick="toggleDone(${ri})">${q.done ? 'Mark undone' : 'Mark done'}</button>
+        <button class="danger" onclick="deleteQ(${ri})">Delete</button>
+      </div>
+      ${isExp ? renderPanel(q, ri) : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderPanel(q, ri) {
+  const tab = q._tab || 'write';
+  const cs = c => q.confidence === c ? 'sel' : '';
+  const tabs = [
+    `<button class="${tab==='write'?'active':''}" onclick="setTab(${ri},'write')">✏️ My answer</button>`,
+    q.answer ? `<button class="${tab==='view'?'active':''}" onclick="setTab(${ri},'view')">📖 Saved</button>` : '',
+    q.markScheme ? `<button class="${tab==='ms'?'active':''}" onclick="setTab(${ri},'ms')">✅ Mark scheme</button>`
+                 : `<button class="${tab==='ms'?'active':''}" onclick="setTab(${ri},'ms')">➕ Add mark scheme</button>`,
+  ].filter(Boolean).join('');
+
+  const confRow = `<div class="conf-row">
+    <span>Confidence:</span>
+    <button class="conf-btn conf-easy ${cs('easy')}" onclick="setConf(${ri},'easy')">😊 Easy</button>
+    <button class="conf-btn conf-ok ${cs('ok')}" onclick="setConf(${ri},'ok')">😐 OK</button>
+    <button class="conf-btn conf-hard ${cs('hard')}" onclick="setConf(${ri},'hard')">😅 Hard</button>
+  </div>`;
+
+  let body = '';
+  if (tab === 'write') body = `
+    <textarea id="ata-${ri}" placeholder="Write your full working here…" style="min-height:110px;">${q.answer || ''}</textarea>
+    <div class="answer-toolbar">
+      <button class="primary" onclick="saveAnswer(${ri})">Save answer</button>
+      ${q.answer ? `<button class="danger" onclick="clearAnswer(${ri})">Clear</button>` : ''}
+      <span class="hint">Use ^ for powers e.g. x^2</span>
+    </div>
+    ${confRow}`;
+  else if (tab === 'view') body = `<div class="answer-display">${q.answer}</div>${confRow}`;
+  else if (tab === 'ms') {
+    if (q.markScheme) body = `
+      <div class="ms-display"><div style="font-size:11px;font-weight:500;color:var(--green);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Mark scheme</div>${q.markScheme}</div>
+      <div style="margin-top:8px;"><button onclick="setTab(${ri},'ms-edit')">Edit</button></div>`;
+    else body = `
+      <textarea id="ms-ta-${ri}" placeholder="Paste or type the mark scheme for this question…" style="min-height:110px;"></textarea>
+      <div class="answer-toolbar"><button class="primary" onclick="saveMS(${ri})">Save mark scheme</button></div>`;
+  }
+  else if (tab === 'ms-edit') body = `
+    <textarea id="ms-ta-${ri}" style="min-height:110px;">${q.markScheme || ''}</textarea>
+    <div class="answer-toolbar">
+      <button class="primary" onclick="saveMS(${ri})">Save</button>
+      <button onclick="setTab(${ri},'ms')">Cancel</button>
+    </div>`;
+
+
+  return `<div class="answer-panel">
+    <div class="answer-tabs">${tabs}</div>
+    ${body}
+  </div>`;
+}
+
+function toggleExp(el) {
+  const id = el.dataset.id;
+  if (expanded.has(id)) expanded.delete(id);
+  else {
+    expanded.add(id);
+    const ri = questions.findIndex(q => q.id === id);
+    if (ri !== -1 && !questions[ri]._tab) questions[ri]._tab = 'write';
+  }
+  renderBank();
+}
+function setTab(ri, tab) { questions[ri]._tab = tab; renderBank(); }
+
+async function saveAnswer(ri) {
+  const ta = document.getElementById(`ata-${ri}`);
+  if (!ta || !ta.value.trim()) { alert('Write something first!'); return; }
+  questions[ri].answer = ta.value.trim();
+  questions[ri]._tab = 'view';
+  renderBank();
+  await dbUpdate(questions[ri].id, { answer: questions[ri].answer });
+}
+
+async function clearAnswer(ri) {
+  if (!confirm('Clear saved answer?')) return;
+  questions[ri].answer = ''; questions[ri]._tab = 'write';
+  renderBank();
+  await dbUpdate(questions[ri].id, { answer: '' });
+}
+
+async function saveMS(ri) {
+  const ta = document.getElementById(`ms-ta-${ri}`);
+  if (!ta || !ta.value.trim()) { alert('Write something first!'); return; }
+  questions[ri].markScheme = ta.value.trim();
+  questions[ri]._tab = 'ms';
+  renderBank();
+  await dbUpdate(questions[ri].id, { markScheme: questions[ri].markScheme });
+}
+
+async function setConf(ri, c) {
+  questions[ri].confidence = c;
+  renderBank();
+  await dbUpdate(questions[ri].id, { confidence: c });
+}
+
+async function toggleDone(ri) {
+  questions[ri].done = !questions[ri].done;
+  renderBank();
+  await dbUpdate(questions[ri].id, { done: questions[ri].done });
+}
+
+async function deleteQ(ri) {
+  if (!confirm('Delete this question?')) return;
+  const id = questions[ri].id;
+  expanded.delete(id);
+  questions.splice(ri, 1);
+  renderBank();
+  await dbDelete(id);
+}
+
+
+
+// ── FILE IMPORT ────────────────────────────────────────────────────────
+function dzo(e, slot) { e.preventDefault(); document.getElementById('dz-' + slot).classList.add('over'); }
+function dzl(slot) { document.getElementById('dz-' + slot).classList.remove('over'); }
+function dzd(e, slot) { e.preventDefault(); dzl(slot); loadFile({ target: { files: e.dataTransfer.files } }, slot); }
+
+function loadFile(e, slot) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const isPdf = file.type === 'application/pdf';
+  const isImg = file.type.startsWith('image/');
+  if (!isPdf && !isImg) { showErr('Please upload a PDF or image.'); return; }
+  hideErr();
+  const reader = new FileReader();
+  reader.onload = ev => {
+    files[slot] = { b64: ev.target.result.split(',')[1], mimeType: file.type, isPdf, name: file.name };
+    const dz = document.getElementById('dz-' + slot);
+    dz.classList.add('loaded');
+    document.getElementById('dzt-' + slot).textContent = file.name;
+    document.getElementById('dzs-' + slot).textContent = (file.size / 1024).toFixed(0) + ' KB loaded';
+    if (files.qp) document.getElementById('extract-bar').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function log(msg) {
+  const el = document.getElementById('progress-log');
+  const d = document.createElement('div'); d.textContent = msg;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function setP(pct, label) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = label;
+}
+function showErr(msg) { const b = document.getElementById('error-box'); b.textContent = msg; b.style.display = 'block'; }
+function hideErr() { document.getElementById('error-box').style.display = 'none'; }
+
+async function startExtraction() {
+  if (!files.qp) { showErr('Upload a question paper first.'); return; }
+  hideErr();
+  const paper = document.getElementById('i-paper').value;
+  const year = document.getElementById('i-year').value.trim();
+  const btn = document.getElementById('extract-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Extracting…';
+  document.getElementById('progress-box').style.display = 'block';
+  document.getElementById('progress-log').innerHTML = '';
+  document.getElementById('preview-section').style.display = 'none';
+  setP(5, 'Starting…'); log('Sending question paper to Claude…');
+
+  try {
+    setP(20, 'Reading question paper…');
+    const qpPrompt = `You are analysing an Edexcel A-level Maths past paper (${paper}${year ? ', ' + year : ''}).
+
+Extract EVERY numbered question. For each output:
+- number (integer)
+- text (full question including all parts a, b, c combined)
+- marks (integer, 0 if not found)
+- topic (from: ${ALL_TOPICS.join(', ')})
+- subtopic (short e.g. "chain rule")
+
+Output ONLY raw JSON starting with { — no markdown, no explanation:
+{"questions":[{"number":1,"text":"...","marks":4,"topic":"Differentiation","subtopic":"chain rule"}]}
+
+Keep question text concise — one sentence per part maximum.`;
+
+    // Send only the question paper in this call (mark scheme is separate call)
+    const qpRaw = await callClaude([{ role: 'user', content: [buildFileContent(files.qp), { type: 'text', text: qpPrompt }] }]);
+    log('Raw response length: ' + qpRaw.length + ' chars');
+    log('First 200 chars: ' + qpRaw.slice(0, 200));
+    setP(55, 'Parsing…');
+
+    let parsed;
+    try {
+      let cleaned = qpRaw.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const matches = [...cleaned.matchAll(/\{[\s\S]*\}/g)];
+      const best = matches.sort((a,b) => b[0].length - a[0].length)[0];
+      parsed = JSON.parse(best ? best[0] : cleaned);
+    } catch(e) {
+      log('Parse failed. Response was: ' + qpRaw.slice(0, 500));
+      throw new Error('Could not parse response — see log above for details.');
+    }
+
+    extracted = (parsed.questions || []).map(q => ({ ...q, markScheme: '' }));
+    log(`Extracted ${extracted.length} questions.`);
+
+    if (files.ms && extracted.length) {
+      setP(65, 'Reading mark scheme…'); log('Sending mark scheme to Claude (separate call)…');
+      const msPrompt = `You are reading an Edexcel A-level Maths mark scheme for ${paper}${year ? ', ' + year : ''}.
+Questions are numbered: ${extracted.map(q => q.number).join(', ')}.
+For each question extract the full mark scheme including correct answer, required steps, accepted alternatives.
+Output ONLY raw JSON starting with {: {"markschemes":[{"number":1,"scheme":"full mark scheme text"}]}`;
+
+      // Send mark scheme in a completely separate API call to avoid payload size limits
+      const msRaw = await callClaude([{ role: 'user', content: [buildFileContent(files.ms), { type: 'text', text: msPrompt }] }]);
+      setP(85, 'Matching mark schemes…'); log('Matching to questions…');
+      try {
+        let msCleaned = msRaw.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const msMatches = [...msCleaned.matchAll(/\{[\s\S]*\}/g)];
+        const msBest = msMatches.sort((a,b) => b[0].length - a[0].length)[0];
+        const msParsed = JSON.parse(msBest ? msBest[0] : msCleaned);
+        const msMap = {};
+        (msParsed.markschemes || []).forEach(m => { msMap[m.number] = m.scheme; });
+        extracted = extracted.map(q => ({ ...q, markScheme: msMap[q.number] || '' }));
+        const matched = extracted.filter(q => q.markScheme).length;
+        log(`Matched mark schemes for ${matched}/${extracted.length} questions.`);
+      } catch(e) { log('Warning: could not parse mark scheme.'); }
+    }
+
+    setP(100, 'Done!');
+    renderPreview(extracted, paper, year);
+  } catch(e) {
+    showErr('Extraction failed: ' + e.message);
+    setP(0, 'Failed.'); log('Error: ' + e.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Extract all questions ↗';
+}
+
+function renderPreview(qs, paper, year) {
+  document.getElementById('preview-section').style.display = 'block';
+  document.getElementById('preview-count').textContent = qs.length + ' questions extracted';
+  document.getElementById('sel-all').checked = true;
+  document.getElementById('save-feedback').textContent = '';
+  document.getElementById('save-sel-btn').textContent = 'Save selected to bank';
+  document.getElementById('preview-list').innerHTML = qs.map((q, i) => `
+    <div class="preview-card">
+      <input type="checkbox" class="pcheck" data-idx="${i}" checked />
+      <div>
+        <div class="pc-topic">${q.topic}${q.subtopic ? ' · ' + q.subtopic : ''} ${q.markScheme ? '<span style="color:var(--green);font-size:11px;">✅ mark scheme</span>' : ''}</div>
+        <div class="pc-text">${(q.text || '').slice(0, 180)}${(q.text || '').length > 180 ? '…' : ''}</div>
+        <div class="pc-meta">Q${q.number} · ${paper}${year ? ' · ' + year : ''} ${q.marks ? '· ' + q.marks + ' marks' : ''}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleSelAll(cb) { document.querySelectorAll('.pcheck').forEach(c => c.checked = cb.checked); }
+
+async function saveSelected() {
+  const paper = document.getElementById('i-paper').value;
+  const year = document.getElementById('i-year').value.trim();
+  const btn = document.getElementById('save-sel-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Saving…';
+  const checks = document.querySelectorAll('.pcheck');
+  let count = 0;
+  for (const c of checks) {
+    if (c.checked) {
+      const q = extracted[parseInt(c.dataset.idx)];
+      const newQ = { text: q.text, topic: q.topic, subtopic: q.subtopic || '', paper, year, marks: String(q.marks || ''), markScheme: q.markScheme || '', answer: '', confidence: '', done: false };
+      try {
+        const id = await dbInsert(newQ);
+        newQ.id = id; newQ._tab = 'write';
+        questions.unshift(newQ); count++;
+      } catch(e) { console.error('Insert error:', e); }
+    }
+  }
+  btn.disabled = false; btn.textContent = 'Saved ✓';
+  document.getElementById('save-feedback').textContent = count + ' questions saved!';
+  renderBank();
+}
+
+// ── ADD ONE ────────────────────────────────────────────────────────────
+async function tagSingle() {
+  const text = document.getElementById('single-q').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('tag-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Tagging…';
+  document.getElementById('tag-result').style.display = 'none';
+  const prompt = `Edexcel A-level Maths classifier. Topics: ${ALL_TOPICS.join(', ')}.
+Output ONLY raw JSON starting with {: {"topic":"...","subtopic":"..."}
+Question: ${text}`;
+  try {
+    const raw = await callClaude([{ role: 'user', content: prompt }]);
+    const m = raw.match(/\{[\s\S]*?\}/);
+    lastTag = JSON.parse(m ? m[0] : raw);
+    document.getElementById('tr-topic').textContent = lastTag.topic;
+    document.getElementById('tr-sub').textContent = lastTag.subtopic;
+    document.getElementById('tag-result').style.display = 'block';
+  } catch(e) { alert('Tagging failed — try again.'); }
+  btn.disabled = false; btn.textContent = 'Tag with AI ↗';
+}
+
+async function saveSingle() {
+  if (!lastTag) return;
+  const newQ = {
+    text: document.getElementById('single-q').value.trim(),
+    topic: lastTag.topic, subtopic: lastTag.subtopic,
+    paper: document.getElementById('s-paper').value,
+    year: document.getElementById('s-year').value.trim(),
+    marks: document.getElementById('s-marks').value.trim(),
+    markScheme: '', answer: '', confidence: '', done: false
+  };
+  const id = await dbInsert(newQ);
+  newQ.id = id; newQ._tab = 'write';
+  questions.unshift(newQ);
+  document.getElementById('single-q').value = '';
+  document.getElementById('tag-result').style.display = 'none';
+  lastTag = null;
+  alert('Saved!');
+  renderBank();
+}
+
+// ── PRACTICE ───────────────────────────────────────────────────────────
+function populatePracticeSelect() {
+  const used = [...new Set(questions.map(q => q.topic))];
+  document.getElementById('p-topic').innerHTML = '<option value="">All topics</option>' + used.map(t => `<option>${t}</option>`).join('');
+}
+function loadPractice() {
+  const topic = document.getElementById('p-topic').value;
+  const paper = document.getElementById('p-paper').value;
+  pQueue = questions.filter(q => (!topic || q.topic === topic) && (!paper || q.paper === paper)).sort(() => Math.random() - 0.5);
+  pPos = 0; showPQ();
+}
+function nextPQ() { pPos++; showPQ(); }
+function showPQ() {
+  const area = document.getElementById('practice-area');
+  if (!pQueue.length) { area.innerHTML = '<div class="empty-state">No questions match.</div>'; return; }
+  if (pPos >= pQueue.length) { area.innerHTML = '<div class="empty-state">All done! <button onclick="loadPractice()">Shuffle again</button></div>'; return; }
+  const q = pQueue[pPos];
+  const ri = questions.indexOf(q);
+  const showMS = !!q._pShowMS;
+  const cs = c => q.confidence === c ? 'sel' : '';
+  area.innerHTML = `<div class="practice-q">
+    <div class="q-meta">
+      <span class="badge badge-blue">${q.topic}</span>
+      ${q.subtopic ? `<span class="badge badge-gray">${q.subtopic}</span>` : ''}
+      <span class="badge badge-gray">${q.paper}${q.year ? ' · ' + q.year : ''}</span>
+      ${q.marks ? `<span class="badge badge-amber">${q.marks} marks</span>` : ''}
+    </div>
+    <div style="font-size:15px;line-height:1.7;margin-top:12px;">${q.text}</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+      <textarea id="p-ta" placeholder="Write your working here…" style="min-height:100px;font-size:14px;">${q.answer || ''}</textarea>
+      <div class="answer-toolbar">
+        <button class="primary" onclick="savePAnswer(${ri})">Save answer</button>
+        ${q.markScheme ? `<button onclick="togglePMS(${ri})">${showMS ? 'Hide mark scheme' : '✅ Show mark scheme'}</button>` : ''}
+      </div>
+      <div class="conf-row">
+        <span>Confidence:</span>
+        <button class="conf-btn conf-easy ${cs('easy')}" onclick="setConf(${ri},'easy');showPQ()">😊 Easy</button>
+        <button class="conf-btn conf-ok ${cs('ok')}" onclick="setConf(${ri},'ok');showPQ()">😐 OK</button>
+        <button class="conf-btn conf-hard ${cs('hard')}" onclick="setConf(${ri},'hard');showPQ()">😅 Hard</button>
+      </div>
+    </div>
+    ${showMS ? `<div class="ms-display" style="margin-top:12px;"><div style="font-size:11px;font-weight:500;color:var(--green);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Mark scheme</div>${q.markScheme}</div>` : ''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center;">
+      <button onclick="nextPQ()">Next →</button>
+      <button onclick="toggleDone(${ri})">${q.done ? 'Mark undone' : 'Mark done'}</button>
+      <span style="font-size:12px;color:var(--text3);margin-left:auto;">${pPos + 1} of ${pQueue.length}</span>
+    </div>
+  </div>`;
+}
+async function savePAnswer(ri) {
+  const ta = document.getElementById('p-ta');
+  if (!ta || !ta.value.trim()) { alert('Write something first!'); return; }
+  questions[ri].answer = ta.value.trim();
+  await dbUpdate(questions[ri].id, { answer: questions[ri].answer });
+  showPQ();
+}
+function togglePMS(ri) { questions[ri]._pShowMS = !questions[ri]._pShowMS; showPQ(); }
+
+// ── STATS ──────────────────────────────────────────────────────────────
+function renderStats() {
+  const total = questions.length, done = questions.filter(q => q.done).length;
+  const answered = questions.filter(q => q.answer).length;
+  const withMS = questions.filter(q => q.markScheme).length;
+  const tc = {}; questions.forEach(q => { tc[q.topic] = (tc[q.topic] || 0) + 1; });
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="sv">${total}</div><div class="sl">Total questions</div></div>
+    <div class="stat-card"><div class="sv">${answered}</div><div class="sl">Answered</div></div>
+    <div class="stat-card"><div class="sv">${withMS}</div><div class="sl">With mark scheme</div></div>
+    <div class="stat-card"><div class="sv">${done}</div><div class="sl">Marked done</div></div>
+    <div class="stat-card"><div class="sv">${Object.keys(tc).length}</div><div class="sl">Topics</div></div>`;
+  const sorted = Object.entries(tc).sort((a, b) => b[1] - a[1]);
+  const max = sorted[0]?.[1] || 1;
+  document.getElementById('topic-chart').innerHTML = sorted.length
+    ? sorted.map(([t, c]) => `<div class="bar-row"><div class="bar-label" title="${t}">${t}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/max*100)}%"></div><span class="bar-val">${c}</span></div></div>`).join('')
+    : '<div class="empty-state">No data yet.</div>';
+  const conf = { easy: 0, ok: 0, hard: 0, none: 0 };
+  questions.forEach(q => { if (q.confidence) conf[q.confidence]++; else conf.none++; });
+  const cmax = Math.max(...Object.values(conf)) || 1;
+  const cl = { easy: '😊 Easy', ok: '😐 OK', hard: '😅 Hard', none: 'Not rated' };
+  const cc = { easy: 'var(--green-bg)', ok: 'var(--amber-bg)', hard: 'var(--red-bg)', none: 'var(--bg3)' };
+  document.getElementById('conf-chart').innerHTML = Object.entries(conf).map(([k, v]) => `
+    <div class="bar-row">
+      <div class="bar-label">${cl[k]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/cmax*100)}%;background:${cc[k]};border-color:${cc[k]};"></div><span class="bar-val">${v}</span></div>
+    </div>`).join('');
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────
+loadFromDB();
+</script>
+</body>
+</html>
